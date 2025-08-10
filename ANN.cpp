@@ -18,6 +18,7 @@ class NeuralNet{
     vector<float (*)(float, float)> FNC_DER;
     vector<float> THRESHOLDS;
     vector<vector<vector<float>>> WEIGHTS;
+    vector<vector<float>> BIASES;
     float LEARNING_RATE;
 
   public:
@@ -50,6 +51,15 @@ class NeuralNet{
             WEIGHTS.push_back(weight_matrix);
         }
 
+        //initializing biases
+        for(int i = 0; i < nodes.size()-1; i++){
+            vector<float> bias;
+            for(int j = 0; j < nodes[i+1]; j++){
+                bias.push_back(distrib(generator));
+            }
+            BIASES.push_back(bias);
+        }
+
         //initializing learing rate
         LEARNING_RATE = l_rate;
     }
@@ -57,6 +67,7 @@ class NeuralNet{
     void feedFwd(){
         for(int i = 0; i < LAYERS.size()-1; i++){
             for(int j = 0; j < LAYERS[i+1].size(); j++){
+                LAYERS[i+1][j] = BIASES[i][j];
                 for(int k = 0; k < LAYERS[i].size(); k++){
                     LAYERS[i+1][j] += LAYERS[i][k]*WEIGHTS[i][k][j];
                 }
@@ -100,12 +111,22 @@ class NeuralNet{
                 }
             }
         }
+
+        //update biases
+        for(int i = 0; i < BIASES.size(); i++){
+            for(int j = 0; j < BIASES[i].size(); j++){
+                BIASES[i][j] -= LEARNING_RATE*del[i][j];
+            }
+        }
     }
 
-    void runNN(vector<float> &inputs, vector<float> &outputs){
+    void runNN(vector<float> &inputs, vector<float> &outputs, int iters){
         LAYERS[0] = inputs;
-        feedFwd();
-        backProp(outputs);
+        while(iters != 0){
+            feedFwd();
+            backProp(outputs);
+            --iters;
+        }
         feedFwd();
     }
 
@@ -121,20 +142,17 @@ class NeuralNet{
 
 int main(){
     vector<int> perceptrons = {2, 3, 2};
-    vector<float> fnc_thresh = {0.5f, 0.5f};
-    vector<float (*)(float, float)> fnc = {logsig, tansig}, fnc_der = {logsig_der, tansig_der};
+    vector<float> fnc_thresh = {0.5f, 1.0f};
+    vector<float (*)(float, float)> fnc = {logsig, tansig, logsig, tansig}, fnc_der = {logsig_der, tansig_der, logsig_der, tansig_der};
     NeuralNet ANN(perceptrons, fnc_thresh, fnc, fnc_der);
 
     ANN.displayNN();
 
-    vector<float> input = {1, 2};
-    vector<float> output = {2, 4};
+    vector<float> input = {-1.0f, 1.0f};
+    vector<float> output = {0.4f, 0.07f};
 
-    //cout << "yup1";
+    ANN.runNN(input, output, 10);
 
-    ANN.runNN(input, output);
-
-    //cout << "yup2";
     ANN.displayNN();
 
     
