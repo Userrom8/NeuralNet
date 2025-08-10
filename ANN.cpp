@@ -88,7 +88,7 @@ class NeuralNet{
                 for(int k = 0; k < del[i+1].size(); k++){
                     wt_sum += del[i+1][k]*WEIGHTS[i+1][j][k];
                 }
-                del[i][j] = wt_sum*FNC_DER[i](LAYERS[i+1][j], THRESHOLDS[i]);
+                del[i].push_back(wt_sum*FNC_DER[i](LAYERS[i+1][j], THRESHOLDS[i]));
             }
         }
 
@@ -102,8 +102,10 @@ class NeuralNet{
         }
     }
 
-    void runNN(vector<float> &inputs){
+    void runNN(vector<float> &inputs, vector<float> &outputs){
         LAYERS[0] = inputs;
+        feedFwd();
+        backProp(outputs);
         feedFwd();
     }
 
@@ -127,8 +129,15 @@ int main(){
 
     vector<float> input = {1, 2};
     vector<float> output = {2, 4};
-    ANN.runNN(input);
+
+    //cout << "yup1";
+
+    ANN.runNN(input, output);
+
+    //cout << "yup2";
     ANN.displayNN();
+
+    
     
     return 0;
 }
