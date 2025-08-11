@@ -120,13 +120,17 @@ class NeuralNet{
         }
     }
 
-    void runNN(vector<float> &inputs, vector<float> &outputs, int iters){
+    void runNN(vector<float> &inputs, vector<float> &outputs, int iters=1){
         LAYERS[0] = inputs;
+        int disp_tr = iters/100;
+        cout << "\n\n" << "training:\t";
         while(iters != 0){
             feedFwd();
             backProp(outputs);
             --iters;
+            if(iters%disp_tr == 0) cout << "/";
         }
+        cout << "\n\n" << endl;
         feedFwd();
     }
 
@@ -143,7 +147,7 @@ class NeuralNet{
 int main(){
     vector<int> perceptrons = {2, 3, 2};
     vector<float> fnc_thresh = {0.5f, 1.0f};
-    vector<float (*)(float, float)> fnc = {logsig, tansig, logsig, tansig}, fnc_der = {logsig_der, tansig_der, logsig_der, tansig_der};
+    vector<float (*)(float, float)> fnc = {logsig, tansig}, fnc_der = {logsig_der, tansig_der};
     NeuralNet ANN(perceptrons, fnc_thresh, fnc, fnc_der);
 
     ANN.displayNN();
@@ -151,7 +155,7 @@ int main(){
     vector<float> input = {-1.0f, 1.0f};
     vector<float> output = {0.4f, 0.07f};
 
-    ANN.runNN(input, output, 10);
+    ANN.runNN(input, output, 15000000);
 
     ANN.displayNN();
 
